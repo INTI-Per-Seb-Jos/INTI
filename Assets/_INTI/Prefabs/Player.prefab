@@ -16,6 +16,7 @@ GameObject:
   - component: {fileID: 8081117044817697288}
   - component: {fileID: 8414491237202736963}
   - component: {fileID: 1785913060199131580}
+  - component: {fileID: 867265671103931292}
   m_Layer: 0
   m_Name: Player
   m_TagString: Untagged
@@ -175,7 +176,7 @@ MonoBehaviour:
   _teleportThreshold: 1
   <PrefabId>k__BackingField: 65535
   <SpawnableCollectionId>k__BackingField: 0
-  <AssetPathHash>k__BackingField: 3906943673273596168
+  <AssetPathHash>k__BackingField: 16880394501787158005
   SceneId: 0
   SerializedTransformProperties:
     Position: {x: 0, y: 0, z: 0}
@@ -267,3 +268,22 @@ MonoBehaviour:
   gravity: -20
   jumpHeight: 1.2
   cameraOffset: {x: 0, y: 3, z: -6}
+--- !u!114 &867265671103931292
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7326721173134842045}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f9b6f4ba8cb58cf419c5b465e45a2890, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::INTI.Player.PlayerAttack
+  _componentIndexCache: 255
+  _addedNetworkObject: {fileID: 8081117044817697288}
+  _networkObjectCache: {fileID: 0}
+  damage: 20
+  range: 1.6
+  radius: 0.9
+  cooldown: 0.5
