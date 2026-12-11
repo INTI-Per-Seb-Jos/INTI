@@ -17,6 +17,20 @@ GameObject:
   - component: {fileID: 8414491237202736963}
   - component: {fileID: 1785913060199131580}
   - component: {fileID: 867265671103931292}
+  - component: {fileID: -2690887963881228444}
+  - component: {fileID: -3638016556286972125}
+  - component: {fileID: 1849336407300747406}
+  - component: {fileID: -1262935889566246263}
+  - component: {fileID: -1573157521638672972}
+  - component: {fileID: 651295664990201850}
+  - component: {fileID: -1825239302370092776}
+  - component: {fileID: 2217418551154318450}
+  - component: {fileID: -1669444027381316237}
+  - component: {fileID: 8566803942541749580}
+  - component: {fileID: -6820004567095502869}
+  - component: {fileID: -435576084337986087}
+  - component: {fileID: 1551095301005107152}
+  - component: {fileID: 2614644477691248853}
   m_Layer: 0
   m_Name: Player
   m_TagString: Untagged
@@ -54,7 +68,7 @@ MeshRenderer:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 7326721173134842045}
-  m_Enabled: 1
+  m_Enabled: 0
   m_CastShadows: 1
   m_ReceiveShadows: 1
   m_DynamicOccludee: 1
@@ -263,11 +277,13 @@ MonoBehaviour:
   _componentIndexCache: 255
   _addedNetworkObject: {fileID: 8081117044817697288}
   _networkObjectCache: {fileID: 0}
-  moveSpeed: 5
+  walkSpeed: 4
+  runSpeed: 7
+  acceleration: 12
   turnSpeed: 720
   gravity: -20
   jumpHeight: 1.2
-  cameraOffset: {x: 0, y: 3, z: -6}
+  coyoteTime: 0.12
 --- !u!114 &867265671103931292
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -283,7 +299,276 @@ MonoBehaviour:
   _componentIndexCache: 255
   _addedNetworkObject: {fileID: 8081117044817697288}
   _networkObjectCache: {fileID: 0}
-  damage: 20
-  range: 1.6
-  radius: 0.9
-  cooldown: 0.5
+  weapon: {fileID: 0}
+  animator: {fileID: 0}
+  lightStaminaCost: 10
+  heavyStaminaCost: 25
+  debugDraw: 1
+--- !u!114 &-2690887963881228444
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7326721173134842045}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 343959ff74fa8e3408c8d752c0ada0c7, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::INTI.Player.PlayerAnimator
+  animator: {fileID: 0}
+  speedSmoothing: 10
+  groundCheckDistance: 0.25
+  groundMask:
+    serializedVersion: 2
+    m_Bits: 4294967295
+--- !u!114 &-3638016556286972125
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7326721173134842045}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 23b448c0e080f534385948a96df7d14d, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::INTI.Combat.Health
+  _componentIndexCache: 255
+  _addedNetworkObject: {fileID: 8081117044817697288}
+  _networkObjectCache: {fileID: 0}
+  maxHealth: 100
+--- !u!114 &1849336407300747406
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7326721173134842045}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 3a095cfc905690a48bf1a285faf135e7, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::INTI.Player.PlayerStamina
+  _componentIndexCache: 255
+  _addedNetworkObject: {fileID: 8081117044817697288}
+  _networkObjectCache: {fileID: 0}
+  max: 100
+  regenPerSecond: 30
+  regenDelay: 0.8
+  runCostPerSecond: 15
+  exhaustedRecoverAt: 30
+--- !u!114 &-1262935889566246263
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7326721173134842045}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e30876cff525f1e459b5fc97c3d6057b, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::INTI.Player.PlayerDefense
+  _componentIndexCache: 255
+  _addedNetworkObject: {fileID: 8081117044817697288}
+  _networkObjectCache: {fileID: 0}
+  dodgeDistance: 4
+  dodgeDuration: 0.35
+  iFrames: {x: 0.03, y: 0.28}
+  dodgeCooldown: 0.15
+  dodgeStaminaCost: 25
+  parryStartup: 0.05
+  parryWindow: 0.2
+  parryRecovery: 0.35
+  parryArc: 140
+  parryStaminaCost: 10
+  parryStaminaRefund: 25
+  blockStaminaPerDamage: 0.8
+  blockMinStaminaCost: 8
+  blockArc: 150
+  guardBreakStun: 0.9
+  latencyGrace: 0.1
+--- !u!114 &-1573157521638672972
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7326721173134842045}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e30876cff525f1e459b5fc97c3d6057b, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::INTI.Player.PlayerDefense
+  _componentIndexCache: 255
+  _addedNetworkObject: {fileID: 8081117044817697288}
+  _networkObjectCache: {fileID: 0}
+  dodgeDistance: 4
+  dodgeDuration: 0.35
+  iFrames: {x: 0.03, y: 0.28}
+  dodgeCooldown: 0.15
+  dodgeStaminaCost: 25
+  parryStartup: 0.05
+  parryWindow: 0.2
+  parryRecovery: 0.35
+  parryArc: 140
+  parryStaminaCost: 10
+  parryStaminaRefund: 25
+  blockStaminaPerDamage: 0.8
+  blockMinStaminaCost: 8
+  blockArc: 150
+  guardBreakStun: 0.9
+  latencyGrace: 0.1
+--- !u!114 &651295664990201850
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7326721173134842045}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 77faf99b62bcf754f8504730e1ccf7c8, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::INTI.Player.PlayerRespawn
+  _componentIndexCache: 255
+  _addedNetworkObject: {fileID: 8081117044817697288}
+  _networkObjectCache: {fileID: 0}
+  respawnDelay: 3
+  defaultSpawn: {x: 0, y: 1, z: 0}
+--- !u!114 &-1825239302370092776
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7326721173134842045}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 229cca0b9d2ab024daccc9cb94e4ea6a, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::INTI.Player.PlayerHud
+  _componentIndexCache: 255
+  _addedNetworkObject: {fileID: 8081117044817697288}
+  _networkObjectCache: {fileID: 0}
+--- !u!114 &2217418551154318450
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7326721173134842045}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7b390e17f4318ab448f1600620ce7fd7, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::INTI.Player.PlayerInventory
+  _componentIndexCache: 255
+  _addedNetworkObject: {fileID: 8081117044817697288}
+  _networkObjectCache: {fileID: 0}
+--- !u!114 &-1669444027381316237
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7326721173134842045}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f185df14120e8ff459c5b4a228951376, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::INTI.Player.PlayerInteractor
+  _componentIndexCache: 255
+  _addedNetworkObject: {fileID: 8081117044817697288}
+  _networkObjectCache: {fileID: 0}
+  range: 2.6
+  serverMaxRange: 4
+  cooldown: 0.35
+--- !u!114 &8566803942541749580
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7326721173134842045}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0d3628bd79afda144a7826905d5364b9, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::INTI.Player.PlayerBuffs
+  _componentIndexCache: 255
+  _addedNetworkObject: {fileID: 8081117044817697288}
+  _networkObjectCache: {fileID: 0}
+--- !u!114 &-6820004567095502869
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7326721173134842045}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0a5e9d96dae2eb7499d313eb6a26e370, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::INTI.Player.PlayerBuilder
+  _componentIndexCache: 255
+  _addedNetworkObject: {fileID: 8081117044817697288}
+  _networkObjectCache: {fileID: 0}
+  maxDistance: 7
+  gridSize: 1
+  serverMaxDistance: 10
+--- !u!114 &-435576084337986087
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7326721173134842045}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: fac0d9c76034c124293713d1c1dbd60a, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::INTI.Player.PlayerIdentity
+  _componentIndexCache: 255
+  _addedNetworkObject: {fileID: 8081117044817697288}
+  _networkObjectCache: {fileID: 0}
+--- !u!114 &1551095301005107152
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7326721173134842045}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: af8c940d90ba9944b91dd4f655fe6efd, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::INTI.Magic.PlayerMagic
+  _componentIndexCache: 255
+  _addedNetworkObject: {fileID: 8081117044817697288}
+  _networkObjectCache: {fileID: 0}
+  maxFaith: 100
+  faithRegen: 6
+  chargePerHitDealt: 4
+  chargePerDamageTaken: 0.6
+--- !u!114 &2614644477691248853
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7326721173134842045}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b66933879ffe6c54695da2803e1d4e7a, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::INTI.Player.CharacterAnimation
+  modelResource: Models/Conquistador
+  modelOffset: {x: 0, y: -1, z: 0}
+  modelYaw: 0
+  hidePlaceholders: 1
+  walkClipSpeed: 4
+  runClipSpeed: 7
+  runThreshold: 5.2
+  fade: 0.1

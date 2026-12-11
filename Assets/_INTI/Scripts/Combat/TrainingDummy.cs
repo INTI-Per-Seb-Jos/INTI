@@ -1,5 +1,6 @@
 using System.Collections;
 using FishNet.Object;
+using INTI.Player;
 using UnityEngine;
 
 namespace INTI.Combat
@@ -10,9 +11,23 @@ namespace INTI.Combat
     /// Necesita en el mismo objeto: NetworkObject, Health y un Collider.
     /// </summary>
     [RequireComponent(typeof(Health))]
-    public class TrainingDummy : NetworkBehaviour
+    public class TrainingDummy : NetworkBehaviour, IParryable, IStunnable
     {
         [SerializeField] private float respawnDelay = 3f;
+
+        [Header("Contraataque (para practicar esquiva y parry)")]
+        [SerializeField] private bool attackPlayers = true;
+        [SerializeField] private float attackInterval = 2.5f;
+        [SerializeField] private float attackRange = 2.6f;
+        [SerializeField] private float attackDamage = 15f;
+        [Tooltip("Aviso antes del golpe: el muñeco se pone amarillo.")]
+        [SerializeField] private float telegraphTime = 0.6f;
+        [SerializeField] private float stunOnParry = 2f;
+        [SerializeField] private Color telegraphColor = new Color(1f, 0.85f, 0.1f);
+        [SerializeField] private Color stunColor = new Color(0.4f, 0.6f, 1f);
+
+        private float _stunnedUntil;
+        private Coroutine _attackLoop;
         [SerializeField] private float barHeight = 2.4f;
         [SerializeField] private Color hitColor = new Color(1f, 0.35f, 0.2f);
 
@@ -34,12 +49,103 @@ namespace INTI.Combat
         {
             base.OnStartServer();
             _health.Died += OnDiedServer;
+            if (attackPlayers) _attackLoop = StartCoroutine(AttackLoop());
         }
 
         public override void OnStopServer()
         {
             base.OnStopServer();
             _health.Died -= OnDiedServer;
+            if (_attackLoop != null) StopCoroutine(_attackLoop);
+        }
+
+        // ---------- Contraataque (servidor)
+
+        private IEnumerator AttackLoop()
+        {
+            var wait = new WaitForSeconds(0.2f);
+            while (true)
+            {
+                yield return wait;
+                if (_health.IsDead || Time.time < _stunnedUntil) continue;
+
+                Health target = FindPlayerInRange();
+                if (target == null) continue;
+
+                // Aviso visible para todos
+                ObserversTelegraph(telegraphTime);
+                yield return new WaitForSeconds(telegraphTime);
+
+                // Si lo aturdieron o murió durante el aviso, se cancela
+                if (_health.IsDead || Time.time < _stunnedUntil) continue;
+
+                // Golpea a todos los jugadores que sigan cerca
+                foreach (Health h in FindPlayersInRange())
+                    h.TakeDamage(attackDamage, transform);
+                ObserversSwing();
+
+                yield return new WaitForSeconds(attackInterval);
+            }
+        }
+
+        private Health FindPlayerInRange()
+        {
+            foreach (Health h in FindPlayersInRange()) return h;
+            return null;
+        }
+
+        private System.Collections.Generic.IEnumerable<Health> FindPlayersInRange()
+        {
+            Collider[] cols = Physics.OverlapSphere(transform.position, attackRange, ~0, QueryTriggerInteraction.Ignore);
+            var seen = new System.Collections.Generic.HashSet<Health>();
+            foreach (Collider c in cols)
+            {
+                if (c.GetComponentInParent<PlayerMovement>() == null) continue;
+                Health h = c.GetComponentInParent<Health>();
+                if (h != null && !h.IsDead && seen.Add(h)) yield return h;
+            }
+        }
+
+        /// <summary>Magia: queda aturdido (no contraataca).</summary>
+        public void ServerStun(float seconds)
+        {
+            _stunnedUntil = Mathf.Max(_stunnedUntil, Time.time + seconds);
+            ObserversStunned(seconds);
+        }
+
+        /// <summary>Le hicieron parry: queda aturdido y su golpe se cancela.</summary>
+        public void OnParried(Transform byWhom)
+        {
+            _stunnedUntil = Time.time + stunOnParry;
+            ObserversStunned(stunOnParry);
+        }
+
+        [ObserversRpc]
+        private void ObserversTelegraph(float duration)
+        {
+            StartCoroutine(TintFor(telegraphColor, duration));
+        }
+
+        [ObserversRpc]
+        private void ObserversStunned(float duration)
+        {
+            StopCoroutine(nameof(TintFor));
+            StartCoroutine(TintFor(stunColor, duration));
+        }
+
+        [ObserversRpc]
+        private void ObserversSwing()
+        {
+            if (_flash != null) StopCoroutine(_flash);
+            _flash = StartCoroutine(Flash());
+        }
+
+        private IEnumerator TintFor(Color color, float duration)
+        {
+            if (_renderer == null) yield break;
+            _renderer.material.color = color;
+            yield return new WaitForSeconds(duration);
+            _renderer.material.color = _health.IsDead ? Color.gray : _baseColor;
         }
 
         public override void OnStartClient()
@@ -119,10 +225,23 @@ namespace INTI.Combat
 
         private void UpdateBar()
         {
+            _shownHealth = _health.Current;
             if (_barFill == null || _health.Max <= 0f) return;
             float ratio = Mathf.Clamp01(_health.Current / _health.Max);
             _barFill.localScale = new Vector3(1.2f * ratio, 0.12f, 0.05f);
             _barFill.localPosition = new Vector3(-0.6f * (1f - ratio), 0f, -0.03f);
+        }
+
+        private float _shownHealth = -1f;
+
+        private void Update()
+        {
+            // Respaldo: si por algún motivo no llegó el evento, la barra igual se actualiza.
+            if (_health != null && !Mathf.Approximately(_health.Current, _shownHealth))
+            {
+                float prev = _shownHealth < 0f ? _health.Current : _shownHealth;
+                OnHealthChanged(prev, _health.Current);
+            }
         }
 
         private void LateUpdate()
